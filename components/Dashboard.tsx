@@ -2,13 +2,17 @@
 import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, PieChart, Pie } from 'recharts';
 import { TrendingUp, Users, DollarSign, Clock } from 'lucide-react';
-import { TENANTS, INITIAL_PROPERTY_FEES } from '../constants';
-import { PaymentStatus } from '../types';
+import { PaymentStatus, Tenant, PropertyFeeRecord } from '../types';
 
-const Dashboard: React.FC = () => {
-  const totalRevenue = INITIAL_PROPERTY_FEES.reduce((sum, f) => f.status === PaymentStatus.PAID ? sum + f.amount : sum, 0);
-  const pendingRevenue = INITIAL_PROPERTY_FEES.reduce((sum, f) => f.status !== PaymentStatus.PAID ? sum + f.amount : sum, 0);
-  const collectionRate = Math.round((totalRevenue / (totalRevenue + pendingRevenue)) * 100);
+interface DashboardProps {
+  tenants: Tenant[];
+  propertyFees: PropertyFeeRecord[];
+}
+
+const Dashboard: React.FC<DashboardProps> = ({ tenants, propertyFees }) => {
+  const totalRevenue = propertyFees.reduce((sum, f) => f.status === PaymentStatus.PAID ? sum + f.amount : sum, 0);
+  const pendingRevenue = propertyFees.reduce((sum, f) => f.status !== PaymentStatus.PAID ? sum + f.amount : sum, 0);
+  const collectionRate = Math.round((totalRevenue / (totalRevenue + pendingRevenue || 1)) * 100);
 
   const chartData = [
     { name: '已缴费', value: totalRevenue, color: '#10b981' },
@@ -16,7 +20,6 @@ const Dashboard: React.FC = () => {
   ];
 
   const monthlyTrend = [
-    { month: '7月', amount: 45000 },
     { month: '8月', amount: 48000 },
     { month: '9月', amount: 52000 },
     { month: '10月', amount: 49000 },
@@ -26,24 +29,23 @@ const Dashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       <header>
-        <h2 className="text-2xl font-bold text-slate-800">数据看板</h2>
-        <p className="text-slate-500">楼宇实时运营核心数据实时分析。</p>
+        <h2 className="text-2xl font-bold text-slate-800">运营实况看板</h2>
+        <p className="text-slate-500">楼宇资产实时运营数据分析。所有数据均已安全存储于本地系统。</p>
       </header>
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { label: '本月收缴额', value: `¥${totalRevenue.toLocaleString()}`, icon: DollarSign, color: 'bg-green-100 text-green-600', trend: '+12%' },
-          { label: '收缴率', value: `${collectionRate}%`, icon: TrendingUp, color: 'bg-blue-100 text-blue-600', trend: '+2%' },
-          { label: '入驻企业', value: TENANTS.length, icon: Users, color: 'bg-purple-100 text-purple-600', trend: '稳定' },
-          { label: '待处理账单', value: INITIAL_PROPERTY_FEES.filter(f => f.status !== PaymentStatus.PAID).length, icon: Clock, color: 'bg-orange-100 text-orange-600', trend: '-1' },
+          { label: '本月实收总额', value: `¥${totalRevenue.toLocaleString()}`, icon: DollarSign, color: 'bg-green-100 text-green-600', trend: '实时' },
+          { label: '综合收缴率', value: `${collectionRate}%`, icon: TrendingUp, color: 'bg-blue-100 text-blue-600', trend: '实时' },
+          { label: '在册企业数', value: tenants.length, icon: Users, color: 'bg-purple-100 text-purple-600', trend: '同步' },
+          { label: '待处理账单', value: propertyFees.filter(f => f.status !== PaymentStatus.PAID).length, icon: Clock, color: 'bg-orange-100 text-orange-600', trend: '同步' },
         ].map((stat, i) => (
           <div key={i} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
             <div className="flex justify-between items-start mb-4">
               <div className={`p-3 rounded-xl ${stat.color}`}>
                 <stat.icon className="w-6 h-6" />
               </div>
-              <span className="text-xs font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded-full">{stat.trend}</span>
+              <span className="text-[10px] font-black text-slate-400 bg-slate-50 px-2 py-1 rounded-full uppercase tracking-tighter">{stat.trend}</span>
             </div>
             <p className="text-sm text-slate-500 font-medium">{stat.label}</p>
             <h3 className="text-2xl font-bold text-slate-800 mt-1">{stat.value}</h3>
@@ -52,9 +54,8 @@ const Dashboard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Collection Trend */}
         <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-          <h3 className="text-lg font-semibold text-slate-800 mb-6">收入趋势 (近5个月)</h3>
+          <h3 className="text-lg font-semibold text-slate-800 mb-6">收入趋势分析</h3>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthlyTrend}>
@@ -68,9 +69,8 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Status Breakdown */}
         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-          <h3 className="text-lg font-semibold text-slate-800 mb-6">收缴状态分布</h3>
+          <h3 className="text-lg font-semibold text-slate-800 mb-6">资金入账结构</h3>
           <div className="h-72 flex flex-col items-center justify-center">
             <ResponsiveContainer width="100%" height="80%">
               <PieChart>
@@ -82,11 +82,11 @@ const Dashboard: React.FC = () => {
                 <Tooltip />
               </PieChart>
             </ResponsiveContainer>
-            <div className="mt-4 flex gap-6 text-sm">
+            <div className="mt-4 flex flex-wrap gap-4 text-xs justify-center">
               {chartData.map((item, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
-                  <span className="text-slate-600">{item.name}</span>
+                  <span className="text-slate-600 font-bold">{item.name}: ¥{item.value.toLocaleString()}</span>
                 </div>
               ))}
             </div>

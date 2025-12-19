@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { LayoutDashboard, Users, CreditCard, Droplets, Wind, FileText, Settings } from 'lucide-react';
+import { LayoutDashboard, Users, CreditCard, Droplets, Wind, FileText, Settings, Database } from 'lucide-react';
 
 interface SidebarProps {
   activeTab: string;
@@ -10,11 +10,12 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
   const menuItems = [
     { id: 'dashboard', label: '数据看板', icon: LayoutDashboard },
-    { id: 'tenants', label: '租户管理', icon: Users },
+    { id: 'tenants', label: '客户管理', icon: Users }, // 更名为客户管理
     { id: 'property-fees', label: '物业费收缴', icon: CreditCard },
     { id: 'utilities', label: '水电费管理', icon: Droplets },
     { id: 'ac-settlement', label: '空调能耗结算', icon: Wind },
     { id: 'reports', label: '报表分析', icon: FileText },
+    { id: 'data-center', label: '数据中心', icon: Database }, // 新增数据中心模块
   ];
 
   return (
@@ -50,7 +51,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
       </nav>
       
       <div className="p-4 border-t border-slate-800 text-xs text-slate-500 text-center">
-        V1.1.0 © 2024 金地商管
+        V1.3.0 © 2024 金地商管
       </div>
     </aside>
   );

@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Search, UserPlus, Calendar, Phone, MapPin, Edit3, Trash2, X, Check, Calculator, Info, AlertTriangle } from 'lucide-react';
+import { Search, UserPlus, Calendar, Phone, MapPin, Edit3, Trash2, X, Check, Calculator, Info, AlertTriangle, Download, DatabaseBackup } from 'lucide-react';
 import { Tenant } from '../types';
 import { RATES } from '../constants';
 
@@ -30,10 +30,8 @@ const Tenants: React.FC<TenantsProps> = ({ tenants, setTenants }) => {
 
   const [formData, setFormData] = useState<Partial<Tenant>>(initialFormState);
 
-  // 自动计算月物业费
   const calculatedMonthlyFee = (formData.area || 0) * (formData.unitPrice || 0);
 
-  // 打开录入/编辑弹窗
   const openModal = (tenant?: Tenant) => {
     if (tenant) {
       setIsEditMode(true);
@@ -49,14 +47,11 @@ const Tenants: React.FC<TenantsProps> = ({ tenants, setTenants }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
     if (isEditMode && editingId) {
-      // 执行更新逻辑
       setTenants(prev => prev.map(t => 
         t.id === editingId ? { ...formData as Tenant, monthlyFee: calculatedMonthlyFee } : t
       ));
     } else {
-      // 执行新增逻辑
       const newTenant: Tenant = {
         ...formData as Tenant,
         id: Math.random().toString(36).substr(2, 9),
@@ -64,13 +59,12 @@ const Tenants: React.FC<TenantsProps> = ({ tenants, setTenants }) => {
       };
       setTenants([newTenant, ...tenants]);
     }
-    
     setIsModalOpen(false);
     setFormData(initialFormState);
   };
 
   const handleDelete = (id: string, name: string) => {
-    if (window.confirm(`确定要彻底删除租户 [${name}] 的所有档案吗？此操作不可撤销，且会影响账单统计。`)) {
+    if (window.confirm(`【财务安全警告】确定要彻底注销客户 [${name}] 吗？\n该操作将永久删除其所有基础档案。请确保该客户已完成所有财务结算且不涉及未清缴的滞纳金。`)) {
       setTenants(prev => prev.filter(t => t.id !== id));
     }
   };
@@ -84,20 +78,22 @@ const Tenants: React.FC<TenantsProps> = ({ tenants, setTenants }) => {
     <div className="space-y-6">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-800">租户管理</h2>
-          <p className="text-slate-500 font-medium">当前园区共有 <span className="text-blue-600 font-bold">{tenants.length}</span> 家在册企业。</p>
+          <h2 className="text-2xl font-bold text-slate-800">客户主档管理</h2>
+          <p className="text-slate-500 font-medium italic">当前园区共有 <span className="text-blue-600 font-black tracking-tight">{tenants.length}</span> 家在册客户。系统已启用实时存储。</p>
         </div>
-        <button 
-          onClick={() => openModal()}
-          className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-500/20 transition-all font-bold"
-        >
-          <UserPlus className="w-5 h-5" /> 录入新客户
-        </button>
+        <div className="flex gap-3">
+          <button 
+            onClick={() => openModal()}
+            className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-500/20 transition-all font-bold"
+          >
+            <UserPlus className="w-5 h-5" /> 录入新客户
+          </button>
+        </div>
       </header>
 
       <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-        <div className="p-4 bg-slate-50/50 border-b border-slate-100">
-          <div className="relative max-w-md">
+        <div className="p-4 bg-slate-50/50 border-b border-slate-100 flex items-center justify-between">
+          <div className="relative max-w-md w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input 
               type="text" 
@@ -114,9 +110,9 @@ const Tenants: React.FC<TenantsProps> = ({ tenants, setTenants }) => {
             <thead className="bg-slate-50/80 text-slate-500 text-[10px] font-black uppercase tracking-widest">
               <tr>
                 <th className="px-6 py-4">楼宇房间</th>
-                <th className="px-6 py-4">企业档案</th>
+                <th className="px-6 py-4">客户企业档案</th>
                 <th className="px-6 py-4">计费合约 (单价/总额)</th>
-                <th className="px-6 py-4">核心联系人</th>
+                <th className="px-6 py-4">核心负责人</th>
                 <th className="px-6 py-4 text-right">管理操作</th>
               </tr>
             </thead>
@@ -163,7 +159,7 @@ const Tenants: React.FC<TenantsProps> = ({ tenants, setTenants }) => {
                       <button 
                         onClick={() => handleDelete(tenant.id, tenant.companyName)}
                         className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
-                        title="注销租户"
+                        title="注销客户"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -173,21 +169,9 @@ const Tenants: React.FC<TenantsProps> = ({ tenants, setTenants }) => {
               ))}
             </tbody>
           </table>
-          {filteredTenants.length === 0 && (
-            <div className="py-20 text-center space-y-4">
-              <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto">
-                <MapPin className="w-8 h-8 text-slate-200" />
-              </div>
-              <div>
-                <p className="text-slate-800 font-bold">暂无相关租户数据</p>
-                <p className="text-slate-400 text-sm">点击上方“录入新客户”开始管理您的写字楼资产</p>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
-      {/* 编辑/新增弹窗 */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
@@ -204,7 +188,7 @@ const Tenants: React.FC<TenantsProps> = ({ tenants, setTenants }) => {
             <form onSubmit={handleSubmit} className="p-8 space-y-6">
               <div className="grid grid-cols-2 gap-6">
                 <div className="space-y-1.5">
-                  <label className="text-sm font-bold text-slate-600">企业全称</label>
+                  <label className="text-sm font-bold text-slate-600">客户全称</label>
                   <input required type="text" className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium" 
                     placeholder="例如：泰克诺瓦科技" value={formData.companyName} onChange={e => setFormData({...formData, companyName: e.target.value})} />
                 </div>
@@ -229,7 +213,7 @@ const Tenants: React.FC<TenantsProps> = ({ tenants, setTenants }) => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-sm font-bold text-slate-600">主要联系人</label>
+                  <label className="text-sm font-bold text-slate-600">负责人姓名</label>
                   <input required type="text" className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium" 
                     value={formData.contactName} onChange={e => setFormData({...formData, contactName: e.target.value})} />
                 </div>
@@ -250,11 +234,10 @@ const Tenants: React.FC<TenantsProps> = ({ tenants, setTenants }) => {
                 </div>
               </div>
 
-              {/* 实时核算预览 */}
               <div className="bg-slate-900 rounded-2xl p-6 text-white flex justify-between items-center shadow-xl shadow-blue-900/10">
                 <div>
                   <div className="flex items-center gap-2 opacity-80 text-[10px] font-black uppercase tracking-widest mb-1 text-blue-400">
-                    <Check className="w-3 h-3" /> 合约月度物业费自动计算
+                    <Check className="w-3 h-3" /> 物业费预估计算
                   </div>
                   <div className="text-[11px] opacity-70 font-medium">
                     公式：{formData.area || 0} m² × ¥{formData.unitPrice || 0}/m²
@@ -265,36 +248,20 @@ const Tenants: React.FC<TenantsProps> = ({ tenants, setTenants }) => {
                   <p className="text-3xl font-black text-blue-400">¥{calculatedMonthlyFee.toLocaleString()}</p>
                 </div>
               </div>
-              
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-slate-600">管理备注 (选填)</label>
-                <textarea className="w-full px-4 py-3 border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all h-20 resize-none text-sm font-medium" 
-                  placeholder="记录扩租意向、特殊物业条款、入驻纪念等..."
-                  value={formData.memo} onChange={e => setFormData({...formData, memo: e.target.value})}
-                ></textarea>
-              </div>
 
               <div className="flex gap-4">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-3.5 text-slate-600 font-bold hover:bg-slate-50 rounded-2xl transition-all">
-                  放弃{isEditMode ? '修改' : '录入'}
+                  放弃修改
                 </button>
                 <button type="submit" className="flex-[2] py-3.5 bg-blue-600 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all flex items-center justify-center gap-2">
                   <Check className="w-5 h-5" /> 
-                  {isEditMode ? '保存档案更新' : '确认客户入驻'}
+                  {isEditMode ? '保存客户档案' : '确认客户入驻'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-
-      <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4 flex gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-        <div className="text-xs text-amber-800 leading-relaxed">
-          <p className="font-bold mb-1">数据合规性提示：</p>
-          修改租户面积或单价将**实时影响**后续生成的物业费清单和空调公摊计算。如果您正在进行合同变更，请确保已在纸质合同同步签署后再行更新系统档案。
-        </div>
-      </div>
     </div>
   );
 };

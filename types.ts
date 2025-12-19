@@ -31,6 +31,7 @@ export interface PropertyFeeRecord {
 export interface UtilityRecord {
   id: string;
   tenantId: string;
+  meterName: string; // 新增：电表/水表名称或编号
   month: string;
   type: 'ELECTRICITY' | 'WATER';
   baseReading: number; 

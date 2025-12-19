@@ -1,5 +1,5 @@
 
-import { Tenant, PropertyFeeRecord, UtilityRecord, ACConsumptionRecord, PaymentStatus } from './types';
+import { Tenant, PropertyFeeRecord, UtilityRecord, PaymentStatus, ACConsumptionRecord } from './types';
 
 export const TENANTS: Tenant[] = [
   { 
@@ -64,8 +64,8 @@ export const INITIAL_PROPERTY_FEES: PropertyFeeRecord[] = [
 ];
 
 export const INITIAL_UTILITIES: UtilityRecord[] = [
-  { id: 'u1', tenantId: '1', month: '2023-11', type: 'ELECTRICITY', baseReading: 1200, currentReading: 1450, rate: 1.2, totalCost: 300, status: PaymentStatus.PAID },
-  { id: 'u2', tenantId: '2', month: '2023-11', type: 'ELECTRICITY', baseReading: 800, currentReading: 950, rate: 1.2, totalCost: 180, status: PaymentStatus.PENDING },
+  { id: 'u1', tenantId: '1', meterName: '主表-01', month: '2023-11', type: 'ELECTRICITY', baseReading: 1200, currentReading: 1450, rate: 1.2, totalCost: 300, status: PaymentStatus.PAID },
+  { id: 'u2', tenantId: '2', meterName: '主表-01', month: '2023-11', type: 'ELECTRICITY', baseReading: 800, currentReading: 950, rate: 1.2, totalCost: 180, status: PaymentStatus.PENDING },
 ];
 
 export const INITIAL_AC_RECORDS: ACConsumptionRecord[] = [
